@@ -1,6 +1,6 @@
 # Exit Lab: would your exit plan have survived the last pump.fun graduates?
 
-**Live:** https://frenzytrade.com/lab · **Demo video:** _link added before submission_
+**Live:** https://frenzytrade.com/lab · **Demo video (2:34):** https://x.com/frenzytrade/status/2131775156674539778
 
 Exit Lab takes **every** pump.fun coin that graduated to PumpSwap in a 24-hour window, including the ones that died, and replays your take-profit and stop-loss plan on their real minute-by-minute history, after fees and slippage. In about 15 seconds you see what your plan would have done, next to what simply holding would have done, coin by coin.
 
