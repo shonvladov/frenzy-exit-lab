@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exit Lab · Frenzy</title>
+<meta name="description" content="Test your take-profit and stop-loss plan on the real history of every pump.fun coin that graduated in a window, dead ones included. Data provided by CoinGecko.">
+<meta name="theme-color" content="#07070B">
+<meta property="og:title" content="Exit Lab · Frenzy">
+<meta property="og:description" content="Would your exit plan have survived the last 100 pump.fun graduates? Real history, dead coins included.">
+<meta property="og:image" content="https://frenzytrade.com/assets/brand/og.png">
+<meta property="og:url" content="https://frenzytrade.com/lab">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://frenzytrade.com/lab">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/lab.css">
+<script src="/config.js"></script>
+<script type="module" src="/assets/lab.js"></script>
+</head>
+<body>
+<header class="lb-top">
+  <a class="lb-brand" href="https://frenzytrade.com/" aria-label="Frenzy home"><img src="/favicon.svg" alt="" width="26" height="26"><span>Frenzy</span></a>
+  <nav class="lb-nav"><a href="https://frenzytrade.com/">Terminal</a><a href="https://frenzytrade.com/#/academy">Academy</a><a class="on" href="/" aria-current="page">Exit Lab</a></nav>
+</header>
+
+<main class="lb-main">
+  <section class="lb-hero">
+    <p class="lb-kicker">Exit Lab</p>
+    <h1>Would your exit plan have survived the last pump.fun graduates?</h1>
+    <p class="lb-sub">Pick a window. Exit Lab takes <b>every</b> coin that graduated to PumpSwap in it, including the ones that died, and replays your take profits and stop loss on their real minute-by-minute history, after fees and slippage.</p>
+    <p class="lb-attr">Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a></p>
+  </section>
+
+  <div class="lb-grid">
+    <form class="lb-panel lb-ctl" id="lb-form" autocomplete="off">
+      <h2>1. Coins</h2>
+      <label class="lb-f"><span>Graduated to PumpSwap</span>
+        <select id="lb-win">
+          <option value="6-24">6 to 24 hours ago</option>
+          <option value="24-48" selected>24 to 48 hours ago</option>
+          <option value="48-72">48 to 72 hours ago</option>
+        </select>
+      </label>
+      <p class="lb-note">Every pool created in the window, not only the survivors. Up to 60 coins.</p>
+
+      <h2>2. Your exit plan</h2>
+      <div id="lb-plan" class="lb-plan"></div>
+      <div class="lb-row-btns">
+        <button type="button" class="lb-btn ghost" id="lb-add">+ Add level</button>
+        <button type="button" class="lb-btn ghost" id="lb-mine">Use my saved plan</button>
+        <button type="button" class="lb-btn ghost" id="lb-reset">Default</button>
+      </div>
+
+      <h2>3. Entry and costs</h2>
+      <div class="lb-two">
+        <label class="lb-f"><span>Buy after graduation</span>
+          <select id="lb-delay"><option value="0">at once</option><option value="1">1 min</option><option value="5" selected>5 min</option><option value="15">15 min</option><option value="60">1 hour</option></select>
+        </label>
+        <label class="lb-f"><span>Size per coin (SOL)</span><input id="lb-size" type="number" min="0.01" step="0.01" value="1" inputmode="decimal"></label>
+        <label class="lb-f"><span>Frenzy fee per trade (%)</span><input id="lb-fee" type="number" min="0" max="10" step="0.1" value="1" inputmode="decimal"></label>
+        <label class="lb-f"><span>Slippage per trade (%)</span><input id="lb-slip" type="number" min="0" max="50" step="0.5" value="2" inputmode="decimal"></label>
+        <label class="lb-f"><span>Network fee per trade (SOL)</span><input id="lb-net" type="number" min="0" max="0.05" step="0.000005" value="0.000105" inputmode="decimal"></label>
+        <label class="lb-f"><span>History after graduation</span><select id="lb-hz"><option value="4">4 hours</option><option value="8">8 hours</option><option value="16" selected>16 hours</option></select></label>
+      </div>
+
+      <button type="submit" class="lb-btn go" id="lb-run">Run the test</button>
+      <p class="lb-note" id="lb-status" role="status" aria-live="polite"></p>
+    </form>
+
+    <section class="lb-panel lb-out" id="lb-out" aria-live="polite">
+      <div class="lb-empty" id="lb-empty">
+        <p>Your results show up here: what your plan made or lost on every coin, how many coins died, and how it compares with simply holding.</p>
+      </div>
+      <div id="lb-res" hidden></div>
+    </section>
+  </div>
+
+  <details class="lb-panel lb-how">
+    <summary>How the numbers are worked out</summary>
+    <ul>
+      <li>Coins: every Solana pool on PumpSwap created in the window you pick (pump.fun coins that finished their bonding curve), from CoinGecko's on-chain pool search, newest first. Coins that later died stay in the sample.</li>
+      <li>History: 1-minute candles of each pool, priced in SOL, from CoinGecko's pool OHLCV, up to about 16 hours after graduation.</li>
+      <li>Entry: the open of the first candle at least your delay after graduation, made worse by your slippage. Frenzy's fee and the network fee come out of every buy and sell.</li>
+      <li>Levels are % moves from your entry price, as in Frenzy's exit strategy. A take profit sells its share of what you still hold when a candle's high reaches it; a stop loss sells when a candle's low reaches it.</li>
+      <li>If one candle touches both a stop and a take profit, the stop is counted first, the worse case. A candle that opens past a level fills at its open, and a stop in a candle that closes below it fills at that close, because in a rug the price falls through your level faster than an order can fill.</li>
+      <li>Whatever you still hold when the history ends is sold at the last close. "Just holding" buys the same way and sells only then.</li>
+      <li>A coin counts as dead when its last price is 90% or more below your entry.</li>
+      <li>Data cleaning, so a bad print can't make a plan look good: candles with no real volume (none, or under 0.5% of the pool's usual candle, where a dust trade can print any price) are skipped; a jump of more than 4 times that comes back within 5 candles is treated as a bad print and skipped; a jump up of more than 4 times at the very end of the history, with nothing after it to confirm it, leaves the coin out; and a candle's high is capped at 2 times its open or close, because a one-candle spike in a thin pool isn't a price you could have sold at. Lows are not capped: a real dump fills a stop badly too.</li>
+      <li>This is past data with simple fill rules, not a promise of future results. It shows how a plan behaved, so you can judge the risk before you trade.</li>
+    </ul>
+  </details>
+
+  <footer class="lb-foot">
+    <span>Exit Lab is part of <a href="https://frenzytrade.com/">Frenzy</a>, a paper-first Solana meme coin terminal. Practice on paper before you trade live.</span>
+    <span>Data provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a></span>
+  </footer>
+</main>
+
+<div class="lb-gate" id="lb-gate" hidden>
+  <div class="lb-gate-card" role="dialog" aria-modal="true" aria-labelledby="lb-gate-h">
+    <h2 id="lb-gate-h">Quick human check</h2>
+    <p>Exit Lab reads live market data, so we check you're a person first. It takes a second.</p>
+    <div id="lb-ts"></div>
+    <p class="lb-note" id="lb-gate-msg"></p>
+  </div>
+</div>
+</body>
+</html>
