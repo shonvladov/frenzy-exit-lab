@@ -1,0 +1,12 @@
+{
+  "name": "frenzy-exit-lab",
+  "version": "1.0.0",
+  "description": "Replay a take-profit / stop-loss plan on the real minute-by-minute history of every pump.fun coin that graduated to PumpSwap, dead ones included. Data provided by CoinGecko.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}
